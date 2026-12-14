@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Wardrobe</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff7fa;
+    color: #5b3a46;
+}
+
+/* ================= HEADER ================= */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    height: 82px;
+
+    background: #ffffff;
+    border-bottom: 1px solid #f2dce5;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 7%;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #d36b91;
+    white-space: nowrap;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    z-index: 20;
+}
+
+nav a {
+    text-decoration: none;
+    color: #6b4050;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+nav a:hover {
+    color: #d36b91;
+}
+
+/* ================= HANGERS ================= */
+
+.hangers {
+    position: absolute;
+
+    left: 50%;
+    top: 0;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 18px;
+
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hanger {
+    position: relative;
+
+    width: 42px;
+    height: 76px;
+
+    transform-origin: 50% 0;
+
+    animation: hangerSwing 4.5s ease-in-out infinite;
+}
+
+.hanger .string {
+    position: absolute;
+
+    top: 0;
+    left: 50%;
+
+    width: 1px;
+    height: 25px;
+
+    background: rgba(190, 160, 175, 0.35);
+
+    transform: translateX(-50%);
+}
+
+.hanger svg {
+    position: absolute;
+
+    top: 17px;
+    left: 50%;
+
+    width: 42px;
+    height: 52px;
+
+    transform: translateX(-50%);
+
+    overflow: visible;
+}
+
+.hanger:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.hanger:nth-child(2) {
+    animation-delay: -0.8s;
+}
+
+.hanger:nth-child(3) {
+    animation-delay: -1.6s;
+}
+
+.hanger:nth-child(4) {
+    animation-delay: -2.4s;
+}
+
+.hanger:nth-child(5) {
+    animation-delay: -3.2s;
+}
+
+@keyframes hangerSwing {
+
+    0% {
+        transform: rotate(5deg);
+    }
+
+    50% {
+        transform: rotate(-5deg);
+    }
+
+    100% {
+        transform: rotate(5deg);
+    }
+}
+
+/* ================= GENERAL ================= */
+
+section {
+    padding: 70px 8%;
+}
+
+.section-title {
+    font-size: 30px;
+    margin-bottom: 30px;
+    color: #633f4c;
+}
+
+/* ================= HOME ================= */
+
+.hero {
+    min-height: 600px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 50px;
+}
+
+.hero-text {
+    max-width: 500px;
+}
+
+.hero-text h1 {
+    font-size: 55px;
+    color: #d36b91;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+}
+
+.hero-text p {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #765765;
+    margin-bottom: 30px;
+}
+
+/* ================= BUTTONS ================= */
+
+.btn {
+    border: none;
+
+    background: #d36b91;
+    color: white;
+
+    padding: 13px 25px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #c45d83;
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background: transparent;
+    color: #d36b91;
+
+    border: 1px solid #d36b91;
+
+    margin-left: 8px;
+}
+
+.btn-outline:hover {
+    background: #fff0f5;
+    color: #c45d83;
+}
+
+
+
+/* ================= WARDROBE ================= */
+
+#wardrobe {
+    background: #ffffff;
+}
+
+.wardrobe-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 25px;
+
+    gap: 20px;
+}
+
+.wardrobe-heading .section-title {
+    margin-bottom: 0;
+}
+
+.search-box {
+    width: 100%;
+    max-width: 500px;
+
+    padding: 13px 16px;
+
+    border-radius: 8px;
+
+    border: 1px solid #edcbd8;
+
+    outline: none;
+
+    margin-bottom: 30px;
+
+    font-size: 14px;
+
+    background: #fffafa;
+}
+
+.search-box:focus {
+    border-color: #d36b91;
+    background: white;
+}
+
+.wardrobe-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 25px;
+}
+
+.clothing-card {
+    background: #ffffff;
+
+    border: 1px solid #f0dce4;
+
+    border-radius: 10px;
+
+    padding: 16px;
+
+    box-shadow: 0 3px 12px rgba(180, 110, 140, 0.05);
+
+    transition: 0.2s;
+}
+
+.clothing-card:hover {
+    border-color: #e7c3d1;
+    transform: translateY(-2px);
+}
+
+.clothing-image {
+    width: 100%;
+    height: 220px;
+
+    background: #fffafa;
+
+    border: 1px solid #f1d9e3;
+
+    border-radius: 7px;
+
+    margin-bottom: 18px;
+}
+
+.clothing-card h3 {
+    font-size: 18px;
+
+    color: #633f4c;
+
+    margin-bottom: 12px;
+}
+
+.meta {
+    font-size: 13px;
+
+    color: #876b76;
+
+    margin: 7px 0;
+}
+
+.stars {
+    color: #d36b91;
+
+    letter-spacing: 3px;
+
+    margin: 8px 0;
+}
+
+.card-buttons {
+    display: flex;
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.small-btn {
+    flex: 1;
+
+    border: none;
+
+    padding: 9px;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    background: #f8dce7;
+
+    color: #6b4050;
+
+    font-size: 12px;
+
+    transition: 0.2s;
+}
+
+.small-btn:hover {
+    background: #f2cbd9;
+}
+
+.delete-btn {
+    background: #f2eeee;
+    color: #8b606b;
+}
+
+.delete-btn:hover {
+    background: #eadede;
+}
+
+.edit-area {
+    display: none;
+
+    margin-top: 15px;
+
+    padding-top: 15px;
+
+    border-top: 1px solid #f0dce4;
+}
+
+.edit-area input {
+    width: 100%;
+
+    padding: 9px;
+
+    margin-bottom: 8px;
+
+    border: 1px solid #edcbd8;
+
+    border-radius: 6px;
+
+    outline: none;
+
+    font-size: 13px;
+}
+
+.edit-area input:focus {
+    border-color: #d36b91;
+}
+
+/* ================= ADD ITEM ================= */
+
+.add-item-area {
+    display: none;
+
+    background: #fff7fa;
+
+    border: 1px solid #f0dce4;
+
+    padding: 22px;
+
+    margin-bottom: 30px;
+
+    max-width: 600px;
+}
+
+.add-item-area h3 {
+    color: #633f4c;
+    margin-bottom: 15px;
+}
+
+.add-item-area input,
+.add-item-area select {
+    width: 100%;
+
+    padding: 11px;
+
+    margin-bottom: 10px;
+
+    border: 1px solid #edcbd8;
+
+    border-radius: 6px;
+
+    outline: none;
+
+    background: white;
+
+    font-size: 13px;
+}
+
+.add-item-area input:focus,
+.add-item-area select:focus {
+    border-color: #d36b91;
+}
+
+.add-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+/* ================= CREATE OUTFIT ================= */
+
+.outfit-section {
+    text-align: center;
+
+    background: #fff7fa;
+}
+
+.filters {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+}
+
+select {
+    padding: 12px 18px;
+
+    border-radius: 8px;
+
+    border: 1px solid #edcbd8;
+
+    background: white;
+
+    color: #6b4050;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+select:focus {
+    border-color: #d36b91;
+}
+
+.generated-outfit {
+    display: none;
+
+    margin-top: 40px;
+}
+
+.outfit-description {
+    max-width: 500px;
+
+    margin: 0 auto 28px;
+
+    color: #765765;
+
+    font-size: 14px;
+
+    line-height: 1.7;
+}
+
+.outfit-items {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 25px;
+
+    flex-wrap: wrap;
+}
+
+.outfit-item {
+    width: 180px;
+
+    background: white;
+
+    border: 1px solid #f0dce4;
+
+    border-radius: 10px;
+
+    padding: 15px;
+
+    box-shadow: 0 3px 12px rgba(180, 110, 140, 0.05);
+}
+
+.outfit-empty-box {
+    width: 100%;
+
+    height: 160px;
+
+    border-radius: 7px;
+
+    border: 1px solid #f1d9e3;
+
+    background: #fffafa;
+
+    margin-bottom: 12px;
+}
+
+.outfit-item p {
+    font-size: 13px;
+
+    color: #704957;
+}
+
+/* ================= OUTFIT BUTTONS ================= */
+
+.outfit-actions {
+    margin-top: 28px;
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+}
+
+/* ================= FOOTER ================= */
+
+footer {
+    text-align: center;
+
+    padding: 30px;
+
+    background: white;
+
+    color: #987784;
+
+    font-size: 13px;
+
+    border-top: 1px solid #f2dce5;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 900px) {
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .recent-box {
+        width: 100%;
+    }
+
+    .wardrobe-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wardrobe-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 700px) {
+
+    header {
+        padding: 0 4%;
+    }
+
+    .hangers {
+        gap: 8px;
+    }
+
+    .hanger {
+        width: 30px;
+        height: 65px;
+    }
+
+    .hanger svg {
+        width: 30px;
+        height: 42px;
+    }
+
+    nav {
+        gap: 10px;
+    }
+
+    nav a {
+        font-size: 11px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .wardrobe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recent-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-text h1 {
+        font-size: 40px;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .hangers {
+        opacity: 0.85;
+        gap: 3px;
+    }
+
+    .hanger {
+        width: 27px;
+    }
+
+    .hanger svg {
+        width: 27px;
+    }
+
+    .btn-outline {
+        margin-left: 0;
+        margin-top: 8px;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+    <div class="logo">
+        ♡ My Wardrobe
+    </div>
+
+    <div class="hangers">
+
+        <!-- HANGER 1 -->
+        <div class="hanger">
+            <div class="string"></div>
+
+            <svg viewBox="0 0 100 120"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path
+                    d="M50 28
+                       C50 15 70 14 70 28
+                       C70 38 59 40 50 42"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <path
+                    d="M50 42
+                       L8 72
+                       L18 79
+                       L50 58
+                       L82 79
+                       L92 72
+                       Z"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linejoin="round"/>
+
+            </svg>
+        </div>
+
+
+        <!-- HANGER 2 -->
+        <div class="hanger">
+            <div class="string"></div>
+
+            <svg viewBox="0 0 100 120"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path
+                    d="M50 28
+                       C50 15 70 14 70 28
+                       C70 38 59 40 50 42"
+                    fill="none"
+                    stroke="#e09ab5"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <path
+                    d="M50 42
+                       L8 72
+                       L18 79
+                       L50 58
+                       L82 79
+                       L92 72
+                       Z"
+                    fill="none"
+                    stroke="#e09ab5"
+                    stroke-width="5"
+                    stroke-linejoin="round"/>
+
+            </svg>
+        </div>
+
+
+        <!-- HANGER 3 -->
+        <div class="hanger">
+            <div class="string"></div>
+
+            <svg viewBox="0 0 100 120"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path
+                    d="M50 28
+                       C50 15 70 14 70 28
+                       C70 38 59 40 50 42"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <path
+                    d="M50 42
+                       L8 72
+                       L18 79
+                       L50 58
+                       L82 79
+                       L92 72
+                       Z"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linejoin="round"/>
+
+            </svg>
+        </div>
+
+
+        <!-- HANGER 4 -->
+        <div class="hanger">
+            <div class="string"></div>
+
+            <svg viewBox="0 0 100 120"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path
+                    d="M50 28
+                       C50 15 70 14 70 28
+                       C70 38 59 40 50 42"
+                    fill="none"
+                    stroke="#e09ab5"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <path
+                    d="M50 42
+                       L8 72
+                       L18 79
+                       L50 58
+                       L82 79
+                       L92 72
+                       Z"
+                    fill="none"
+                    stroke="#e09ab5"
+                    stroke-width="5"
+                    stroke-linejoin="round"/>
+
+            </svg>
+        </div>
+
+
+        <!-- HANGER 5 -->
+        <div class="hanger">
+            <div class="string"></div>
+
+            <svg viewBox="0 0 100 120"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path
+                    d="M50 28
+                       C50 15 70 14 70 28
+                       C70 38 59 40 50 42"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linecap="round"/>
+
+                <path
+                    d="M50 42
+                       L8 72
+                       L18 79
+                       L50 58
+                       L82 79
+                       L92 72
+                       Z"
+                    fill="none"
+                    stroke="#d36b91"
+                    stroke-width="5"
+                    stroke-linejoin="round"/>
+
+            </svg>
+        </div>
+
+    </div>
+
+
+    <nav>
+
+        <a href="#home">Home</a>
+
+        <a href="#wardrobe">Wardrobe</a>
+
+        <a href="#create">Create Outfit</a>
+
+    </nav>
+
+</header>
+
+
+<!-- ================= HOME ================= -->
+
+<section id="home" class="hero">
+
+    <div class="hero-text">
+
+        <h1>
+            My Wardrobe
+        </h1>
+
+        <p>
+            Organize your clothes, discover your style,
+            and create outfits that feel like you.
+        </p>
+
+        <button
+            class="btn"
+            onclick="document.getElementById('create').scrollIntoView({behavior:'smooth'})">
+
+            CREATE OUTFIT
+
+        </button>
+
+    </div>
+
+
+    
+
+</section>
+
+
+<!-- ================= WARDROBE ================= -->
+
+<section id="wardrobe">
+
+    <div class="wardrobe-heading">
+
+        <h2 class="section-title">
+            My Wardrobe
+        </h2>
+
+        <button
+            class="btn"
+            onclick="toggleAddItem()">
+
+            + ADD ITEM
+
+        </button>
+
+    </div>
+
+
+    <!-- ADD ITEM -->
+
+    <div
+        class="add-item-area"
+        id="addItemArea">
+
+        <h3>
+            Add a new item
+        </h3>
+
+        <select id="newCategory">
+
+            <option value="">
+                Choose Category
+            </option>
+
+            <option>Shirt / Blouse</option>
+            <option>Dress</option>
+            <option>Jeans</option>
+            <option>Sneakers</option>
+            <option>Bag</option>
+            <option>Accessory</option>
+
+        </select>
+        <label for="newPhoto">Clothing Photo</label>
+
+        <input
+            type="file"
+            id="newPhoto"
+            accept="image/*">
+
+
+        <input
+            type="text"
+            id="newColor"
+            placeholder="Color">
+
+
+        <input
+            type="date"
+            id="newPurchaseDate">
+
+
+        <input
+            type="date"
+            id="newLastWorn">
+        
+        
+        <select id="newSeason">
+            <option value="">Choose Season</option>
+            <option value="Spring">Spring</option>
+            <option value="Summer">Summer</option>
+            <option value="Autumn">Autumn</option>
+            <option value="Winter">Winter</option>
+            <option value="All Seasons">All Seasons</option>
+        </select>
+
+        <select id="newOccasion">
+    <option value="">Choose Occasion</option>
+    <option value="University">University</option>
+    <option value="Casual">Casual</option>
+    <option value="Party">Party</option>
+    <option value="Formal">Formal</option>
+    <option value="Work">Work</option>
+    <option value="Sport">Sport</option>
+</select>
+
+        <select id="newSize">
+            <option value="">Choose Size</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+            <option value="One Size">One Size</option>
+        </select>
+
+        <label for="newRating">Clothing Rating (1–5)</label>
+        <input
+            type="number"
+            id="newRating"
+            min="1"
+            max="5"
+            value="5">
+
+        
+
+    
+
+
+        <div class="add-buttons">
+
+            <button
+                class="small-btn"
+                onclick="addNewItem()">
+
+                ADD
+
+            </button>
+
+            <button
+                class="small-btn delete-btn"
+                onclick="toggleAddItem()">
+
+                CANCEL
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <input
+        type="text"
+        class="search-box"
+        placeholder="Search your wardrobe..."
+        onkeyup="searchWardrobe()"
+        id="searchInput">
+
+
+    
+
+<div class="filters" id="wardrobeFilters">
+
+    <select id="filterType">
+        <option value="">All Categories</option>
+        <option value="Shirt / Blouse">Shirt / Blouse</option>
+        <option value="Dress">Dress</option>
+        <option value="Jeans">Jeans</option>
+        <option value="Sneakers">Sneakers</option>
+        <option value="Bag">Bag</option>
+        <option value="Accessory">Accessory</option>
+    </select>
+
+    <select id="filterColor">
+        <option value="">All Colors</option>
+        <option value="white">White</option>
+        <option value="black">Black</option>
+        <option value="red">Red</option>
+        <option value="blue">Blue</option>
+    </select>
+
+    <select id="filterSeason">
+        <option value="">All Seasons</option>
+        <option value="Spring">Spring</option>
+        <option value="Summer">Summer</option>
+        <option value="Autumn">Autumn</option>
+        <option value="Winter">Winter</option>
+        <option value="All Seasons">All Seasons</option>
+    </select>
+
+    <select id="filterOccasion">
+        <option value="">All Occasions</option>
+        <option value="Casual">Casual</option>
+        <option value="Formal">Formal</option>
+        <option value="Party">Party</option>
+        <option value="Work">Work</option>
+        <option value="Sport">Sport</option>
+    </select>
+
+    <button class="btn" onclick="filterClothes()">
+        FILTER
+    </button>
+
+    <button class="btn btn-outline" onclick="resetFilters()">
+        RESET
+    </button>
+
+</div>
+
+
+
+    <div
+        class="wardrobe-grid"
+        id="wardrobeGrid">
+
+
+      
+
+
+    </div>
+
+</section>
+
+
+<!-- ================= CREATE OUTFIT ================= -->
+
+<section
+    id="create"
+    class="outfit-section">
+
+    <h2 class="section-title">
+        Create Outfit
+    </h2>
+
+
+    <div class="filters">
+
+       <select id="occasion">
+    <option value="">Choose Occasion</option>
+    <option value="University">University</option>
+    <option value="Casual">Casual</option>
+    <option value="Party">Party</option>
+    <option value="Formal">Formal</option>
+    <option value="Work">Work</option>
+    <option value="Sport">Sport</option>
+</select>
+
+        <select id="season">
+
+            <option value="">
+                Choose Season
+            </option>
+
+            <option>Spring</option>
+            <option>Summer</option>
+            <option>Autumn</option>
+            <option>Winter</option>
+
+        </select>
+
+    </div>
+
+
+    <button
+        class="btn"
+        onclick="generateOutfit()">
+
+        GENERATE OUTFIT
+
+    </button>
+
+
+    <div
+        class="generated-outfit"
+        id="generatedOutfit">
+
+
+        <h3 style="margin-bottom:12px; color:#633f4c;">
+
+            Your Outfit
+
+        </h3>
+
+
+        <p
+            class="outfit-description"
+            id="outfitDescription">
+
+        </p>
+
+
+        <div class="outfit-items">
+
+
+            <div class="outfit-item">
+
+                <div class="outfit-empty-box"></div>
+
+                <p>
+                    Shirt / Blouse
+                </p>
+
+            </div>
+
+
+            <div class="outfit-item">
+
+                <div class="outfit-empty-box"></div>
+
+                <p>
+                    Jeans
+                </p>
+
+            </div>
+
+
+            <div class="outfit-item">
+
+                <div class="outfit-empty-box"></div>
+
+                <p>
+                    Sneakers
+                </p>
+
+            </div>
+
+
+            <div class="outfit-item">
+
+                <div class="outfit-empty-box"></div>
+
+                <p>
+                    Accessory
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="outfit-actions">
+
+            <button
+                class="btn"
+                onclick="tryAnotherOutfit()">
+
+                ↻ TRY ANOTHER
+
+            </button>
+
+
+            <button
+                class="btn btn-outline"
+                onclick="saveOutfit()">
+
+                ♡ SAVE OUTFIT
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    ♡ My Wardrobe
+
+</footer>
+
+
+<script>
+
+/* ================= SEARCH ================= */
+
+function searchWardrobe() {
+
+    const input =
+        document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase();
+
+    const cards =
+        document.querySelectorAll(".clothing-card");
+
+    cards.forEach(card => {
+
+        const text =
+            card.dataset.search.toLowerCase();
+
+        card.style.display =
+            text.includes(input)
+            ? ""
+            : "none";
+
+    });
+
+}
+
+
+/* ================= EDIT ================= */
+
+function toggleEdit(button) {
+
+    const card =
+        button.closest(".clothing-card");
+
+    const editArea =
+        card.querySelector(".edit-area");
+
+    editArea.style.display =
+        editArea.style.display === "block"
+        ? "none"
+        : "block";
+
+}
+
+
+/* ================= SAVE EDIT ================= */
+
+async function saveEdit(button) {
+
+    const card = button.closest(".clothing-card");
+
+    const color = card.querySelector(".edit-color").value;
+    const purchaseDate = card.querySelector(".edit-purchase-date").value;
+    const lastWorn = card.querySelector(".edit-last-worn").value;
+        const now = new Date();
+    const today =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+    if (purchaseDate && purchaseDate > today) {
+        alert("Purchase Date cannot be in the future.");
+        return;
+    }
+
+    if (lastWorn && lastWorn > today) {
+        alert("Last Worn date cannot be in the future.");
+        return;
+    }
+
+    if (purchaseDate && lastWorn && lastWorn < purchaseDate) {
+        alert("Last Worn date cannot be earlier than Purchase Date.");
+        return;
+    }
+    console.log("Type:", card.querySelector("h3").textContent.trim());
+    console.log("Color:", color);
+
+    const response = await fetch(`/edit_clothing/${card.dataset.id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+       body: JSON.stringify({
+    type: card.querySelector("h3").textContent.trim(),
+    color: color,
+    purchase_date: purchaseDate,
+    last_worn: lastWorn
+})
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        alert("Changes saved successfully!");
+        await loadClothes();
+    } else {
+        alert(result.message || "Could not save changes.");
+    }
+}
+
+
+/* ================= DATE ================= */
+
+function formatDate(date) {
+
+    const parts =
+        date.split("-");
+
+    return (
+        parts[2] +
+        "/" +
+        parts[1] +
+        "/" +
+        parts[0]
+    );
+
+}
+
+
+/* ================= DELETE ================= */
+
+async function deleteItem(button) {
+
+    const card = button.closest(".clothing-card");
+
+    const clothingId = card.dataset.id;
+
+    if (confirm("Delete this item from your wardrobe?")) {
+
+        try {
+
+            const response = await fetch(`/delete_clothing/${clothingId}`, {
+                method: "DELETE"
+            });
+
+
+            const result = await response.json();
+            console.log("DELETE RESPONSE:", response.status, result);
+
+            if (result.success) {
+
+                alert("Clothing item deleted successfully!");
+
+                await loadClothes();
+
+            } else {
+
+                alert(result.message || "Could not delete clothing item.");
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("An error occurred while deleting the item.");
+
+        }
+
+    }
+
+}
+
+
+/* ================= ADD ITEM FORM ================= */
+
+function toggleAddItem() {
+
+    const area =
+        document.getElementById(
+            "addItemArea"
+        );
+
+    if (area.style.display === "block") {
+
+        area.style.display = "none";
+
+    } else {
+
+        area.style.display = "block";
+
+        area.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    }
+
+}
+
+
+/* ================= ADD NEW ITEM ================= */
+
+
+
+async function addNewItem() {
+    const category = document.getElementById("newCategory").value;
+    const photo = document.getElementById("newPhoto").files[0];
+    const color = document.getElementById("newColor").value.trim();
+    const purchaseDate = document.getElementById("newPurchaseDate").value;
+    const lastWorn = document.getElementById("newLastWorn").value;
+    const season = document.getElementById("newSeason").value;
+    const occasion = document.getElementById("newOccasion").value;
+    const size = document.getElementById("newSize").value;
+    const rating = document.getElementById("newRating").value;
+    const today = new Date().toISOString().split("T")[0];
+
+if (purchaseDate && purchaseDate > today) {
+    alert("Purchase Date cannot be in the future.");
+    return;
+}
+
+if (lastWorn && lastWorn > today) {
+    alert("Last Worn date cannot be in the future.");
+    return;
+}
+
+if (purchaseDate && lastWorn && lastWorn < purchaseDate) {
+    alert("Last Worn date cannot be earlier than Purchase Date.");
+    return;
+}
+
+    if (!category || !color || !photo) {
+        alert("Please select a category, enter a color, and choose a photo.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("type", category);
+    formData.append("photo", photo);
+    formData.append("color", color);
+    formData.append("purchase_date", purchaseDate);
+    formData.append("last_worn", lastWorn);
+    formData.append("season", season);
+    formData.append("occasion", occasion);
+    formData.append("size", size);
+    formData.append("rating", rating);
+
+    try {
+        const response = await fetch("/add_clothing", {
+            method: "POST",
+            body: formData
+        });
+
+        const responseText = await response.text();
+
+        console.log("SERVER STATUS:", response.status);
+        console.log("SERVER RESPONSE:", responseText);
+
+        let result;
+
+        try {
+            result = JSON.parse(responseText);
+        } catch (error) {
+            alert("Server returned an invalid response. Check Console.");
+            return;
+        }
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Could not save the clothing item.");
+            return;
+        }
+
+        alert("Clothing item saved successfully!");
+
+        document.getElementById("newCategory").value = "";
+        document.getElementById("newPhoto").value = "";
+        document.getElementById("newColor").value = "";
+        document.getElementById("newPurchaseDate").value = "";
+        document.getElementById("newLastWorn").value = "";
+        document.getElementById("newSeason").value = "";
+        document.getElementById("newOccasion").value = "";
+        document.getElementById("newSize").value = "";
+        document.getElementById("newRating").value = "5";
+
+        await loadClothes();
+
+    } catch (error) {
+        console.error(error);
+        alert("A connection error occurred. Please try again.");
+    }
+}
+
+
+async function loadClothes(url = "/get_clothes") {
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Could not load clothes.");
+        }
+
+        const clothes = await response.json();
+
+        const wardrobeGrid = document.getElementById("wardrobeGrid");
+
+  wardrobeGrid.innerHTML = "";
+
+if (clothes.length === 0) {
+    wardrobeGrid.innerHTML = `
+        <p class="no-results">
+            No clothing items found.
+        </p>
+    `;
+    return;
+}
+
+const resultMessage = document.createElement("p");
+resultMessage.textContent = `${clothes.length} clothing item(s) found.`;
+resultMessage.className = "filter-message";
+
+wardrobeGrid.appendChild(resultMessage);
+
+clothes.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "clothing-card";
+                card.dataset.id = item.id;
+
+                const imagePath = item.photo
+                    ? `/static/images/${encodeURIComponent(item.photo)}`
+                    : "";
+
+                const stars = "★".repeat(item.rating || 0) +
+                            "☆".repeat(5 - (item.rating || 0));
+
+                card.dataset.search =
+                    `${item.type} ${item.color}`.toLowerCase();
+
+            card.innerHTML = `
+                <div class="clothing-image">
+                    ${imagePath
+                        ? `<img src="${imagePath}" alt="${item.type}"
+                             style="width:100%; height:100%; object-fit:cover;">`
+                        : ""}
+                </div>
+
+                <h3>${item.type || ""}</h3>
+
+                <div class="meta">
+                    Color: ${item.color || "__________"}
+                </div>
+                <div class="meta">
+    Season: ${item.season || "__________"}
+</div>
+
+<div class="meta">
+    Occasion: ${item.occasion || "__________"}
+</div>
+
+                <div class="meta">
+                    Purchase Date: ${item.purchase_date || "__________"}
+                </div>
+
+                <div class="stars">${stars}</div>
+
+                <div class="meta">
+                    Last Worn: ${item.last_worn || "__________"}
+
+                </div>
+                <div class="edit-area" style="display: none;">
+
+    <label>Color:</label>
+    <input type="text" class="edit-color"
+           value="${item.color || ""}">
+
+    <label>Purchase Date:</label>
+    <input type="date" class="edit-purchase-date"
+           value="${item.purchase_date || ""}">
+
+    <label>Last Worn:</label>
+    <input type="date" class="edit-last-worn"
+           value="${item.last_worn || ""}">
+
+    <button class="small-btn" onclick="saveEdit(this)">
+        SAVE
+    </button>
+
+</div>
+                
+
+
+                <div class="card-buttons">
+                    <button class="small-btn"
+                        onclick="toggleEdit(this)">EDIT</button>
+
+                    <button class="small-btn delete-btn"
+                        onclick="deleteItem(this)">DELETE</button>
+                </div>
+            `;
+
+            wardrobeGrid.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not load clothes from the database.");
+    }
+}
+
+
+
+
+/* ================= GENERATE OUTFIT ================= */
+
+async function generateOutfit() {
+
+    const occasion = document.getElementById("occasion").value;
+    const season = document.getElementById("season").value;
+
+    if (!occasion || !season) {
+        alert("Please choose an occasion and a season.");
+        return;
+    }
+
+    const result = document.getElementById("generatedOutfit");
+    const description = document.getElementById("outfitDescription");
+
+    description.textContent = "Finding suitable clothes from your wardrobe...";
+    result.style.display = "block";
+
+    try {
+        const response = await fetch("/get_clothes");
+        const clothes = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load clothes.");
+        }
+
+      const suitableClothes = clothes.filter(item => {
+
+    const seasonMatch =
+        item.season === season ||
+        item.season === "All Seasons";
+
+    const occasionMatch =
+        item.occasion === occasion;
+
+    return seasonMatch && occasionMatch;
+
+});
+
+if (suitableClothes.length === 0) {
+
+    description.textContent =
+        "No suitable clothes found for this season and occasion. Please add matching clothes to your wardrobe.";
+
+    return;
+}
+
+const categories = [
+    "Shirt / Blouse",
+    "Dress",
+    "Jeans",
+    "Sneakers",
+    "Accessory",
+    "Bag"
+];
+
+const selectedOutfit = [];
+
+categories.forEach(category => {
+    const items = suitableClothes
+        .filter(item => item.type === category)
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+
+    if (items.length > 0) {
+        selectedOutfit.push(items[0]);
+    }
+});
+
+console.log("Selected outfit:", selectedOutfit);
+const outfitItems = document.querySelector(".outfit-items");
+
+outfitItems.innerHTML = "";
+
+if (selectedOutfit.length === 0) {
+    description.textContent =
+        "No suitable outfit could be created. Please add more matching clothes.";
+} else {
+    description.textContent =
+        "Here is your recommended outfit based on season, occasion and interest level:";
+
+    selectedOutfit.forEach(item => {
+        const imagePath = item.photo
+            ? `/static/images/${encodeURIComponent(item.photo)}`
+            : "";
+
+        const outfitCard = document.createElement("div");
+        outfitCard.className = "outfit-card";
+
+        outfitCard.innerHTML = `
+            <div class="outfit-image">
+                ${imagePath
+                    ? `<img src="${imagePath}" alt="${item.type}">`
+                    : ""}
+            </div>
+            <h4>${item.type}</h4>
+            <p>Color: ${item.color || "Not specified"}</p>
+            <p>Interest level: ${item.rating || 0}/5</p>
+        `;
+
+        outfitItems.appendChild(outfitCard);
+    });
+}
+
+    } catch (error) {
+        console.error(error);
+        description.textContent = "Could not generate an outfit. Please try again.";
+    }
+
+    result.scrollIntoView({ behavior: "smooth" });
+}
+/* ================= TRY ANOTHER ================= */
+
+function tryAnotherOutfit() {
+
+    const messages = [
+
+        "Try mixing a different combination from your wardrobe.",
+
+        "Here is another possible combination for your style.",
+
+        "A fresh combination to give your wardrobe a different feel.",
+
+        "Try something a little different this time."
+
+    ];
+
+
+    const randomIndex =
+        Math.floor(
+            Math.random() *
+            messages.length
+        );
+
+
+    document.getElementById(
+        "outfitDescription"
+    ).textContent =
+        messages[randomIndex];
+
+}
+
+
+/* ================= SAVE OUTFIT ================= */
+
+function saveOutfit() {
+
+    alert(
+        "Your outfit has been saved."
+    );
+
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    loadClothes();
+});
+
+
+</script>
+
+<script src="{{ url_for('static', filename='wardrobe_filters.js') }}"></script>
+</body>
+</html>

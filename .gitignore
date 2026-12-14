@@ -1,0 +1,28 @@
+# Database
+wardrobe.db
+*.sqlite
+*.sqlite3
+
+# Personal images
+static/images/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Editor settings
+.vscode/
+
+# Backup files
+app_backup.py
+
+# Backup files
+app_backup.py
+templates/index_backup.html
