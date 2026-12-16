@@ -1,5 +1,5 @@
 async function filterClothes() {
-
+    
     const type = document.getElementById("filterType").value;
     const color = document.getElementById("filterColor").value;
     const season = document.getElementById("filterSeason").value;

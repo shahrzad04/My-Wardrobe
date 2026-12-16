@@ -1423,7 +1423,7 @@ async function deleteItem(button) {
 
             if (result.success) {
 
-                alert("Clothing item deleted successfully!");
+                alert(result.message || "clothing item deleted successfully");
 
                 await loadClothes();
 
@@ -1600,9 +1600,7 @@ clothes.forEach(item => {
                 card.className = "clothing-card";
                 card.dataset.id = item.id;
 
-                const imagePath = item.photo
-                    ? `/static/images/${encodeURIComponent(item.photo)}`
-                    : "";
+                const imagePath = item.photo_url || "";
 
                 const stars = "★".repeat(item.rating || 0) +
                             "☆".repeat(5 - (item.rating || 0));
@@ -1683,8 +1681,51 @@ clothes.forEach(item => {
 
 
 
-
+let currentOutfit = [];
+let currentOutfitGroups = [];
+let currentOutfitOccasion = "";
+let currentOutfitSeason = "";
 /* ================= GENERATE OUTFIT ================= */
+
+function renderCurrentOutfit() {
+    const outfitItems = document.querySelector(".outfit-items");
+    outfitItems.innerHTML = "";
+
+    currentOutfit.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "outfit-item";
+
+        const imageBox = document.createElement("div");
+        imageBox.className = "outfit-empty-box";
+
+        if (item.photo_url) {
+            const image = document.createElement("img");
+            image.src = item.photo_url;
+            image.alt = item.type || "Clothing item";
+            image.style.width = "100%";
+            image.style.height = "100%";
+            image.style.objectFit = "cover";
+            imageBox.appendChild(image);
+        }
+
+        const type = document.createElement("p");
+        type.textContent = item.type || "";
+
+        const color = document.createElement("p");
+        color.textContent = "Color: " + (item.color || "Not specified");
+
+        const rating = document.createElement("p");
+        rating.textContent = "Interest level: " + (item.rating || 0) + "/5";
+
+        card.appendChild(imageBox);
+        card.appendChild(type);
+        card.appendChild(color);
+        card.appendChild(rating);
+
+        outfitItems.appendChild(card);
+    });
+}
+
 
 async function generateOutfit() {
 
@@ -1699,141 +1740,165 @@ async function generateOutfit() {
     const result = document.getElementById("generatedOutfit");
     const description = document.getElementById("outfitDescription");
 
-    description.textContent = "Finding suitable clothes from your wardrobe...";
     result.style.display = "block";
+    description.textContent = "Finding suitable clothes...";
+
+    currentOutfit = [];
+    currentOutfitGroups = [];
+    currentOutfitOccasion = occasion;
+    currentOutfitSeason = season;
 
     try {
         const response = await fetch("/get_clothes");
-        const clothes = await response.json();
 
         if (!response.ok) {
             throw new Error("Could not load clothes.");
         }
 
-      const suitableClothes = clothes.filter(item => {
+        const clothes = await response.json();
 
-    const seasonMatch =
-        item.season === season ||
-        item.season === "All Seasons";
+        const suitableClothes = clothes.filter(item => {
+            const seasonMatch =
+                item.season === season ||
+                item.season === "All Seasons";
 
-    const occasionMatch =
-        item.occasion === occasion;
+            const occasionMatch = item.occasion === occasion;
 
-    return seasonMatch && occasionMatch;
+            return seasonMatch && occasionMatch;
+        });
 
-});
+        if (suitableClothes.length === 0) {
+            description.textContent =
+                "No suitable clothes found for this season and occasion.";
 
-if (suitableClothes.length === 0) {
+            return;
+        }
 
-    description.textContent =
-        "No suitable clothes found for this season and occasion. Please add matching clothes to your wardrobe.";
+        const categories = [
+            "Shirt / Blouse",
+            "Dress",
+            "Jeans",
+            "Sneakers",
+            "Accessory",
+            "Bag"
+        ];
 
-    return;
-}
+        currentOutfitGroups = categories.map(category => ({
+            category: category,
+            items: suitableClothes.filter(item => item.type === category)
+        })).filter(group => group.items.length > 0);
 
-const categories = [
-    "Shirt / Blouse",
-    "Dress",
-    "Jeans",
-    "Sneakers",
-    "Accessory",
-    "Bag"
-];
+        if (currentOutfitGroups.length === 0) {
+            description.textContent =
+                "No suitable outfit could be created.";
 
-const selectedOutfit = [];
+            return;
+        }
 
-categories.forEach(category => {
-    const items = suitableClothes
-        .filter(item => item.type === category)
-        .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        currentOutfit = currentOutfitGroups.map(group => {
+            const randomIndex = Math.floor(
+                Math.random() * group.items.length
+            );
 
-    if (items.length > 0) {
-        selectedOutfit.push(items[0]);
-    }
-});
+            return group.items[randomIndex];
+        });
 
-console.log("Selected outfit:", selectedOutfit);
-const outfitItems = document.querySelector(".outfit-items");
+        renderCurrentOutfit();
 
-outfitItems.innerHTML = "";
-
-if (selectedOutfit.length === 0) {
-    description.textContent =
-        "No suitable outfit could be created. Please add more matching clothes.";
-} else {
-    description.textContent =
-        "Here is your recommended outfit based on season, occasion and interest level:";
-
-    selectedOutfit.forEach(item => {
-        const imagePath = item.photo
-            ? `/static/images/${encodeURIComponent(item.photo)}`
-            : "";
-
-        const outfitCard = document.createElement("div");
-        outfitCard.className = "outfit-card";
-
-        outfitCard.innerHTML = `
-            <div class="outfit-image">
-                ${imagePath
-                    ? `<img src="${imagePath}" alt="${item.type}">`
-                    : ""}
-            </div>
-            <h4>${item.type}</h4>
-            <p>Color: ${item.color || "Not specified"}</p>
-            <p>Interest level: ${item.rating || 0}/5</p>
-        `;
-
-        outfitItems.appendChild(outfitCard);
-    });
-}
+        description.textContent =
+            "Here is your recommended outfit based on season and occasion.";
 
     } catch (error) {
         console.error(error);
-        description.textContent = "Could not generate an outfit. Please try again.";
+        description.textContent =
+            "Could not generate an outfit. Please try again.";
     }
 
     result.scrollIntoView({ behavior: "smooth" });
 }
+
 /* ================= TRY ANOTHER ================= */
 
 function tryAnotherOutfit() {
 
-    const messages = [
+    if (!currentOutfit.length || !currentOutfitGroups.length) {
+        alert("Please generate an outfit first.");
+        return;
+    }
 
-        "Try mixing a different combination from your wardrobe.",
+    let changed = false;
 
-        "Here is another possible combination for your style.",
+    const nextOutfit = currentOutfitGroups.map((group, index) => {
 
-        "A fresh combination to give your wardrobe a different feel.",
+        const currentItem = currentOutfit[index];
 
-        "Try something a little different this time."
-
-    ];
-
-
-    const randomIndex =
-        Math.floor(
-            Math.random() *
-            messages.length
+        const alternatives = group.items.filter(
+            item => item.id !== currentItem.id
         );
 
+        if (alternatives.length === 0) {
+            return currentItem;
+        }
 
-    document.getElementById(
-        "outfitDescription"
-    ).textContent =
-        messages[randomIndex];
+        changed = true;
 
+        const randomIndex = Math.floor(
+            Math.random() * alternatives.length
+        );
+
+        return alternatives[randomIndex];
+    });
+
+    if (!changed) {
+        document.getElementById("outfitDescription").textContent =
+            "No alternative clothes available. Add more clothes to your wardrobe.";
+        return;
+    }
+
+    currentOutfit = nextOutfit;
+
+    renderCurrentOutfit();
+
+    document.getElementById("outfitDescription").textContent =
+        "Here is another outfit combination!";
 }
 
 
 /* ================= SAVE OUTFIT ================= */
 
-function saveOutfit() {
+async function saveOutfit() {
 
-    alert(
-        "Your outfit has been saved."
-    );
+    if (!currentOutfit.length) {
+        alert("Please generate an outfit first.");
+        return;
+    }
 
+    try {
+        const response = await fetch("/save_outfit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                occasion: currentOutfitOccasion,
+                season: currentOutfitSeason,
+                items: currentOutfit.map(item => item.id)
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || "Could not save outfit.");
+            return;
+        }
+
+        alert("Outfit saved successfully!");
+
+    } catch (error) {
+        console.error("Save outfit error:", error);
+        alert("Could not save outfit. Please try again.");
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {

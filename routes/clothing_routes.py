@@ -1,17 +1,35 @@
 from flask import Blueprint, request, jsonify
-import sqlite3
-import os
 from database.db import get_connection
 from datetime import date
+from storage import delete_image, get_image_url
+
 clothing_bp = Blueprint("clothing", __name__)
 @clothing_bp.route("/edit_clothing/<int:clothing_id>", methods=["PUT"])
 def edit_clothing(clothing_id):
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
-    color = data.get("color", "").strip()
-    purchase_date = data.get("purchase_date", "").strip()
-    last_worn = data.get("last_worn", "").strip()
+    if not isinstance(data, dict):
+        return jsonify({
+             "success": False,
+             "message": "Invalid request data."
+        }), 400
+
+    color = data.get("color", "")
+    purchase_date = data.get("purchase_date", "")
+    last_worn = data.get("last_worn", "")
+
+    if not all(isinstance(value, str) for value in
+              [color, purchase_date, last_worn]):
+        return jsonify({
+             "success": False,
+             "message": "Invalid field values."
+        }), 400
+
+    color = color.strip()
+    purchase_date = purchase_date.strip()
+
+    last_worn = last_worn.strip()
 
     today = date.today()
 
@@ -52,8 +70,8 @@ def edit_clothing(clothing_id):
 
     cursor = connection.execute("""
         UPDATE clothes
-        SET color = ?, purchase_date = ?, last_worn = ?
-        WHERE id = ?
+        SET color = %s, purchase_date = %s, last_worn = %s
+        WHERE id = %s
     """, (
         color,
         purchase_date,
@@ -89,19 +107,19 @@ def filter_clothes():
     values = []
 
     if category:
-        query += " AND type = ?"
+        query += " AND type = %s"
         values.append(category)
 
     if color:
-        query += " AND color = ?"
+        query += " AND color = %s"
         values.append(color)
 
     if season:
-        query += " AND season = ?"
+        query += " AND season = %s"
         values.append(season)
 
     if occasion:
-        query += " AND occasion = ?"
+        query += " AND occasion = %s"
         values.append(occasion)
 
     query += " ORDER BY id DESC"
@@ -110,4 +128,44 @@ def filter_clothes():
 
     connection.close()
 
-    return jsonify([dict(item) for item in clothes])
+    result = []
+
+    for item in clothes:
+        clothing = dict(item)
+        clothing["photo_url"] = get_image_url(clothing["photo"])
+        result.append(clothing)
+
+    return jsonify(result)
+@clothing_bp.route("/delete_clothing/<int:clothing_id>", methods=["DELETE"])
+def delete_clothing(clothing_id):
+    connection = get_connection()
+
+    row = connection.execute(
+        "SELECT photo FROM clothes WHERE id = %s",
+        (clothing_id,)
+    ).fetchone()
+
+    if not row:
+        connection.close()
+        return jsonify({"success": False, "message": "Clothing item not found."}), 404
+
+    connection.execute(
+        "DELETE FROM clothes WHERE id = %s",
+        (clothing_id,)
+    )
+    connection.commit()
+    connection.close()
+
+    try:
+        delete_image(row["photo"])
+    except Exception as e:
+        print("Image deletion error:", e)
+        return jsonify({
+            "success": True,
+            "message": "Clothing item deleted, but its image could not be deleted."
+        })
+
+    return jsonify({
+        "success": True,
+        "message": "Clothing item deleted successfully!"
+    })

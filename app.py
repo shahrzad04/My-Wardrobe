@@ -1,11 +1,11 @@
-import os
-import sqlite3
-import uuid
+from storage import upload_image, delete_image, get_image_url
 from routes.clothing_routes import clothing_bp
 from flask import Flask, render_template, request, jsonify
-from werkzeug.utils import secure_filename
+import json
 from database.db import get_connection
 from datetime import date
+
+
 
 app = Flask(__name__)
 print("STATIC FOLDER:", app.static_folder)
@@ -14,11 +14,11 @@ app.register_blueprint(clothing_bp)
 
 
 # Image upload settings
-UPLOAD_FOLDER = os.path.join(app.root_path, "static", "images")
+
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB
 
 
@@ -32,15 +32,14 @@ def allowed_file(filename):
 
 
 
-# Create the database and clothes table
 def create_database():
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 
     connection = get_connection()
 
     connection.execute("""
         CREATE TABLE IF NOT EXISTS clothes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id BIGSERIAL PRIMARY KEY,
             photo TEXT,
             type TEXT NOT NULL,
             color TEXT NOT NULL,
@@ -50,13 +49,21 @@ def create_database():
             purchase_date TEXT,
             rating INTEGER DEFAULT 0,
             last_worn TEXT,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    connection.execute("""
+            CREATE TABLE IF NOT EXISTS saved_outfits (
+            id BIGSERIAL PRIMARY KEY,
+            occasion TEXT NOT NULL,
+            season TEXT NOT NULL,
+            items JSONB NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
 
     connection.commit()
     connection.close()
-
 
 # Homepage
 @app.route("/")
@@ -77,7 +84,125 @@ def get_clothes():
 
     connection.close()
 
-    return jsonify([dict(item) for item in clothes])
+    result = []
+
+    for item in clothes:
+        clothing = dict(item)
+        clothing["photo_url"] = get_image_url(clothing["photo"])
+        result.append(clothing)
+
+    return jsonify(result)
+
+
+@app.route("/save_outfit", methods=["POST"])
+def save_outfit():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Invalid request data."
+        }), 400
+
+    occasion = data.get("occasion")
+    season = data.get("season")
+    items = data.get("items")
+
+    if not isinstance(occasion, str) or not occasion.strip():
+        return jsonify({
+            "success": False,
+            "message": "Please select an occasion."
+        }), 400
+
+    if not isinstance(season, str) or not season.strip():
+        return jsonify({
+            "success": False,
+            "message": "Please select a season."
+        }), 400
+
+    if not isinstance(items, list) or not items:
+        return jsonify({
+            "success": False,
+            "message": "There is no outfit to save."
+        }), 400
+
+    item_ids = []
+
+    for value in items:
+        if isinstance(value, bool):
+            return jsonify({
+                "success": False,
+                "message": "Invalid clothing item."
+            }), 400
+
+        try:
+            item_id = int(value)
+        except (ValueError, TypeError):
+            return jsonify({
+                "success": False,
+                "message": "Invalid clothing item."
+            }), 400
+
+        if item_id <= 0:
+            return jsonify({
+                "success": False,
+                "message": "Invalid clothing item."
+            }), 400
+
+        item_ids.append(item_id)
+
+    item_ids = list(dict.fromkeys(item_ids))
+
+    connection = None
+
+    try:
+        connection = get_connection()
+
+        rows = connection.execute(
+            "SELECT id FROM clothes WHERE id = ANY(%s)",
+            (item_ids,)
+        ).fetchall()
+
+        existing_ids = {row["id"] for row in rows}
+
+        if existing_ids != set(item_ids):
+            connection.close()
+            return jsonify({
+                "success": False,
+                "message": "Some clothing items no longer exist."
+            }), 400
+
+        cursor = connection.execute("""
+            INSERT INTO saved_outfits (occasion, season, items)
+            VALUES (%s, %s, %s::jsonb)
+            RETURNING id
+        """, (
+            occasion.strip(),
+            season.strip(),
+            json.dumps(item_ids)
+        ))
+
+        outfit_id = cursor.fetchone()["id"]
+        connection.commit()
+        connection.close()
+
+        return jsonify({
+            "success": True,
+            "message": "Outfit saved successfully!",
+            "id": outfit_id
+        })
+
+    except Exception as e:
+        if connection is not None:
+            connection.rollback()
+            connection.close()
+
+        print("Save outfit error:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Could not save outfit."
+        }), 500
 
 
 # Add a new clothing item
@@ -155,67 +280,59 @@ def add_clothing():
             "message": "Please upload a PNG, JPG, JPEG, WEBP, or GIF image."
         }), 400
 
-    # Create a unique filename for the image
-    original_filename = secure_filename(photo.filename)
-    extension = original_filename.rsplit(".", 1)[1].lower()
-    image_filename = f"{uuid.uuid4().hex}.{extension}"
 
-    image_path = os.path.join(UPLOAD_FOLDER, image_filename)
-
-    # Save the uploaded image
-    photo.save(image_path)
+    try:
+        image_filename = upload_image(photo, photo.mimetype)
+    except Exception as e:
+        print("Image upload error:", e)
+        return jsonify({"success": False, "message": "Image upload failed."}), 500
+    connection = None
 
     try:
         connection = get_connection()
 
         cursor = connection.execute("""
             INSERT INTO clothes (
-                photo,
-                type,
-                color,
-                occasion,
-                season,
-                size,
-                purchase_date,
-                rating,
-                last_worn
+                photo, type, color, occasion, season, size,
+                purchase_date, rating, last_worn
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
         """, (
-            image_filename,
-            category,
-            color,
-            occasion,
-            season,
-            size,
-            purchase_date,
-            rating,
-            last_worn
+            image_filename, category, color, occasion, season, size,
+            purchase_date, rating, last_worn
         ))
 
+        new_id = cursor.fetchone()["id"]
         connection.commit()
-        new_id = cursor.lastrowid
-        connection.close()
 
-        return jsonify({
-            "success": True,
-            "message": "Clothing item saved successfully!",
-            "id": new_id
-        })
+    except Exception as e:
+        if connection is not None:
+            connection.rollback()
+            connection.close()
 
-    except Exception:
-        # Remove the image if saving to the database fails
-        if os.path.exists(image_path):
-            os.remove(image_path)
+        try:
+            delete_image(image_filename)
+        except Exception as cleanup_error:
+            print("Image cleanup error:", cleanup_error)
+
+        print("Database save error:", e)
 
         return jsonify({
             "success": False,
             "message": "Something went wrong while saving the clothing item."
         }), 500
 
+    else:
+        connection.close()
+        return jsonify({
+            "success": True,
+            "message": "Clothing item saved successfully!",
+            "id": new_id
+        })
 create_database()
 # Run the application
 if __name__ == "__main__":
-    
-    app.run(debug=True, port=8000)
-    
+
+    app.run(debug=False, port=8000)
+
